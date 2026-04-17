@@ -1,4 +1,4 @@
-import { useState } from "react";
+
 import {
   LayoutDashboard,
   Trophy,
@@ -18,6 +18,7 @@ import {
   ShoppingBag,
   Star,
   Zap,
+  Bell,
 } from "lucide-react";
 import {
   LineChart,
@@ -32,51 +33,33 @@ import {
   Area,
   AreaChart,
   Legend,
+  
 } from "recharts";
-import { ComposableMap, Geographies, Geography } from "react-simple-maps";
-const geoUrl =
-  "https://raw.githubusercontent.com/holtzy/D3-graph-gallery/master/DATA/world.geojson";
 
-// ✅ Highlight countries using NAME (not ISO code)
-const highlightedCountries = {
-  "United States of America": "#f59e0b",
-  Brazil: "#ef4444",
-  China: "#8b5cf6",
-  India: "#14b8a6",
-  "Saudi Arabia": "#10b981",
-  "South Africa": "#3b82f6",
-  Indonesia: "#22c55e",
-};
+import Sidebar from "./components/Sidebar";
+import CountryMap from "./components/CountryMap";
+import VolumeServiceCard from "./components/VolumeServiceCard";
+import CustomerSatisfaction from "./components/CustomerSatisfaction";
+import TotalRevenue from "./components/TotalRevenue";
+
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 const visitorData = [
-  { name: "Feb", local: 30, new: 45, unique: 25 },
-  { name: "Mar", local: 50, new: 30, unique: 40 },
-  { name: "Apr", local: 35, new: 55, unique: 30 },
-  { name: "May", local: 60, new: 40, unique: 50 },
-  { name: "Jun", local: 45, new: 65, unique: 35 },
-  { name: "Jul", local: 70, new: 50, unique: 60 },
-  { name: "Aug", local: 55, new: 75, unique: 45 },
+  { name: "Jan",  loyal: 330, new: 255, unique: 270 },
+  { name: "Feb",  loyal: 340, new: 240, unique: 355 },
+  { name: "Mar",  loyal: 310, new: 170, unique: 365 },
+  { name: "Apr",  loyal: 220, new: 130, unique: 330 },
+  { name: "May",  loyal: 200, new: 185, unique: 210 },
+  { name: "Jun",  loyal: 230, new: 280, unique: 215 },
+  { name: "Jul",  loyal: 300, new: 340, unique: 280 },
+  { name: "Aug",  loyal: 310, new: 360, unique: 300 },
+  { name: "Sept", loyal: 320, new: 310, unique: 315 },
+  { name: "Oct",  loyal: 280, new: 240, unique: 295 },
+  { name: "Nov",  loyal: 200, new: 160, unique: 230 },
+  { name: "Des",  loyal: 145, new: 140, unique: 200 },
 ];
 
-const revenueData = [
-  { day: "Mon", online: 18, offline: 12 },
-  { day: "Tue", online: 30, offline: 20 },
-  { day: "Wed", online: 22, offline: 28 },
-  { day: "Thu", online: 38, offline: 15 },
-  { day: "Fri", online: 28, offline: 22 },
-  { day: "Sat", online: 35, offline: 18 },
-  { day: "Sun", online: 25, offline: 30 },
-];
 
-const satisfactionData = [
-  { month: "Jan", last: 40, this: 55 },
-  { month: "Feb", last: 55, this: 42 },
-  { month: "Mar", last: 35, this: 68 },
-  { month: "Apr", last: 60, this: 50 },
-  { month: "May", last: 45, this: 72 },
-  { month: "Jun", last: 70, this: 58 },
-];
 
 const targetData = [
   { month: "Jan", reality: 6, target: 5 },
@@ -88,13 +71,7 @@ const targetData = [
   { month: "Jul", reality: 8, target: 9 },
 ];
 
-const volumeData = [
-  { level: "L1", vol: 4, svc: 3 },
-  { level: "L2", vol: 7, svc: 5 },
-  { level: "L3", vol: 5, svc: 8 },
-  { level: "L4", vol: 9, svc: 6 },
-  { level: "L5", vol: 6, svc: 10 },
-];
+
 
 const topProducts = [
   {
@@ -128,63 +105,6 @@ const topProducts = [
 ];
 
 // ── Sidebar ───────────────────────────────────────────────────────────────────
-const navItems = [
-  { icon: LayoutDashboard, label: "Dashboard", active: true },
-  { icon: Trophy, label: "Leaderboard" },
-  { icon: ShoppingCart, label: "Order" },
-  { icon: Package, label: "Products" },
-  { icon: BarChart2, label: "Sales Report" },
-  { icon: MessageSquare, label: "Messages" },
-  { icon: Settings, label: "Settings" },
-  { icon: LogOut, label: "Sign Out" },
-];
-
-function Sidebar() {
-  return (
-    <aside className="w-56 min-h-screen bg-white flex flex-col border-r border-gray-100 shadow-sm">
-      {/* Logo */}
-      <div className="flex items-center gap-2 px-5 py-5 border-b border-gray-100">
-        <div className="w-7 h-7 rounded-lg bg-blue-500 flex items-center justify-center">
-          <Zap size={14} className="text-white" />
-        </div>
-        <span className="font-bold text-gray-800 text-base tracking-tight">
-          Dabang
-        </span>
-      </div>
-
-      {/* Nav */}
-      <nav className="flex-1 px-3 py-4 space-y-0.5">
-        {navItems.map(({ icon: Icon, label, active }) => (
-          <button
-            key={label}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
-              active
-                ? "bg-blue-500 text-white shadow-md shadow-blue-200"
-                : "text-gray-500 hover:bg-gray-50 hover:text-gray-700"
-            }`}
-          >
-            <Icon size={16} />
-            <span>{label}</span>
-          </button>
-        ))}
-      </nav>
-
-      {/* Upgrade Card */}
-      <div className="mx-3 mb-4 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 p-4 text-white text-center">
-        <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center mx-auto mb-2">
-          <Zap size={18} className="text-white" />
-        </div>
-        <p className="font-bold text-sm">Dabang Pro</p>
-        <p className="text-xs text-blue-100 mt-0.5 mb-3 leading-tight">
-          Get access to all features on schedule
-        </p>
-        <button className="w-full bg-white text-blue-600 text-xs font-semibold py-1.5 rounded-lg hover:bg-blue-50 transition">
-          Get Pro
-        </button>
-      </div>
-    </aside>
-  );
-}
 
 // ── Stat Card ─────────────────────────────────────────────────────────────────
 function StatCard({ value, label, change, positive, icon: Icon, color }) {
@@ -223,88 +143,73 @@ function ChartCard({ title, children, className = "" }) {
   );
 }
 
-// ── Country Map (SVG simplified world blobs) ──────────────────────────────────
-function CountryMap() {
-  return (
-    <div>
-      <h2 style={{ fontSize: "20px", fontWeight: "600", marginBottom: "16px" }}>
-        Sales Mapping by Country
-      </h2>
 
-      <ComposableMap projectionConfig={{ scale: 140 }}>
-        <Geographies geography={geoUrl}>
-          {({ geographies }) =>
-            geographies.map((geo) => {
-              const countryName = geo.properties.name;
-              const fillColor = highlightedCountries[countryName] || "#e5e7eb";
-
-              return (
-                <Geography
-                  key={geo.rsmKey}
-                  geography={geo}
-                  fill={fillColor}
-                  stroke="#ffffff"
-                  style={{
-                    default: { outline: "none" },
-                    hover: { fill: "#111827", outline: "none" },
-                    pressed: { outline: "none" },
-                  }}
-                />
-              );
-            })
-          }
-        </Geographies>
-      </ComposableMap>
-    </div>
-  );
-}
+const bars = [
+  { total: 100, volumePct: 55 },
+  { total: 90, volumePct: 60 },
+  { total: 75, volumePct: 65 },
+  { total: 60, volumePct: 58 },
+  { total: 40, volumePct: 50 },
+  { total: 48, volumePct: 55 },
+];
 
 // ── Main Dashboard ─────────────────────────────────────────────────────────────
 export default function SalesDashboard() {
-  const [activeNav, setActiveNav] = useState("Dashboard");
 
   return (
     <div className="flex h-screen bg-gray-50 font-sans overflow-hidden">
-      <Sidebar />
+     <Sidebar/>
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top Bar */}
         <header className="bg-white border-b border-gray-100 px-6 py-3 flex items-center justify-between">
-          <h1 className="text-xl font-bold text-gray-800">Dashboard</h1>
-          <div className="flex items-center gap-4">
-            {/* Search */}
-            <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 w-52">
-              <Search size={13} className="text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search here..."
-                className="bg-transparent text-xs text-gray-600 outline-none placeholder-gray-400 w-full"
-              />
-            </div>
-            {/* Language */}
-            <button className="flex items-center gap-1.5 text-xs text-gray-600 border border-gray-200 rounded-xl px-3 py-2 bg-gray-50">
-              <Globe size={13} />
-              <span>Eng (US)</span>
-              <ChevronDown size={11} />
-            </button>
-            {/* Avatar */}
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-400 to-pink-500 flex items-center justify-center text-white text-xs font-bold">
-                M
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-gray-700 leading-none">
-                  Muafiq
-                </p>
-                <p className="text-xs text-gray-400 leading-none mt-0.5">
-                  Admin
-                </p>
-              </div>
-              <ChevronDown size={11} className="text-gray-400" />
-            </div>
-          </div>
-        </header>
+  
+  {/* Left - Title */}
+  <h1 className="text-xl font-bold text-gray-900">Dashboard</h1>
+
+  {/* Center - Search */}
+  <div className="flex items-center gap-2 bg-gray-50 rounded-full px-4 py-2 w-72">
+    <Search size={14} className="text-blue-500" />
+    <input
+      type="text"
+      placeholder="Search here..."
+      className="bg-transparent text-sm text-gray-500 outline-none placeholder-gray-400 w-full"
+    />
+  </div>
+
+  {/* Right - Language + Bell + User */}
+  <div className="flex items-center gap-4">
+
+    {/* Language */}
+    <button className="flex items-center gap-1.5 text-sm text-gray-600">
+      <span>🇺🇸</span>
+      <span>Eng (US)</span>
+      <ChevronDown size={12} className="text-gray-400" />
+    </button>
+
+    {/* Bell with red dot */}
+    <div className="relative">
+      <Bell size={18} className="text-yellow-400" />
+      <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full" />
+    </div>
+
+    {/* Avatar + Name */}
+    <div className="flex items-center gap-2">
+      <img
+        src="https://i.pravatar.cc/150?img=8"
+        alt="Musfiq"
+        className="w-8 h-8 rounded-full object-cover"
+      />
+      <div>
+        <p className="text-xs font-semibold text-gray-800 leading-none">Musfiq</p>
+        <p className="text-xs text-gray-400 leading-none mt-0.5">Admin</p>
+      </div>
+      <ChevronDown size={12} className="text-gray-400" />
+    </div>
+
+  </div>
+</header>
 
         {/* Scrollable Content */}
         <main className="flex-1 overflow-y-auto p-5 space-y-4">
@@ -363,37 +268,26 @@ export default function SalesDashboard() {
             {/* Visitor Insights */}
             <ChartCard title="Visitor Insights" className="w-72">
               <ResponsiveContainer width="100%" height={100}>
-                <LineChart data={visitorData}>
-                  <Line
-                    type="monotone"
-                    dataKey="local"
-                    stroke="#6366f1"
-                    strokeWidth={2}
-                    dot={false}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="new"
-                    stroke="#10b981"
-                    strokeWidth={2}
-                    dot={false}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="unique"
-                    stroke="#f59e0b"
-                    strokeWidth={2}
-                    dot={false}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      fontSize: 10,
-                      borderRadius: 8,
-                      border: "none",
-                      boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-                    }}
-                  />
-                </LineChart>
+              <LineChart data={visitorData}>
+          <CartesianGrid vertical={false} stroke="#f1f5f9" />
+          <XAxis
+            dataKey="name"
+            tick={{ fontSize: 11, fill: "#94a3b8" }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <YAxis
+            domain={[0, 400]}
+            ticks={[0, 100, 200, 300, 400]}
+            tick={{ fontSize: 11, fill: "#94a3b8" }}
+            axisLine={false}
+            tickLine={false}
+          />
+          
+           <Line type="natural" dataKey="loyal"  name="Loyal Customers"  stroke="#a855f7" strokeWidth={2.5} dot={false} activeDot={{ r: 5 }} />
+          <Line type="natural" dataKey="new"    name="New Customers"    stroke="#ef4444" strokeWidth={2.5} dot={false} activeDot={{ r: 5, fill: "#ef4444" }} />
+          <Line type="natural" dataKey="unique" name="Unique Customers" stroke="#22c55e" strokeWidth={2.5} dot={false} activeDot={{ r: 5 }} />
+        </LineChart>
               </ResponsiveContainer>
               <div className="flex items-center gap-3 mt-2">
                 {[
@@ -422,109 +316,14 @@ export default function SalesDashboard() {
           <div className="flex gap-4">
             {/* Total Revenue */}
             <ChartCard title="Total Revenue" className="flex-1">
-              <ResponsiveContainer width="100%" height={120}>
-                <BarChart data={revenueData} barSize={10} barGap={2}>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke="#f1f5f9"
-                    vertical={false}
-                  />
-                  <XAxis
-                    dataKey="day"
-                    tick={{ fontSize: 10, fill: "#94a3b8" }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    tick={{ fontSize: 10, fill: "#94a3b8" }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      fontSize: 10,
-                      borderRadius: 8,
-                      border: "none",
-                      boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-                    }}
-                  />
-                  <Bar dataKey="online" fill="#6366f1" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="offline" fill="#e0e7ff" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-              <div className="flex gap-4 mt-2">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-indigo-500" />
-                  <span className="text-xs text-gray-400">Online Sales</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-indigo-100" />
-                  <span className="text-xs text-gray-400">Offline Sales</span>
-                </div>
-              </div>
+             
+              <TotalRevenue/>
             </ChartCard>
 
             {/* Customer Satisfaction */}
             <ChartCard title="Customer Satisfaction" className="flex-1">
-              <ResponsiveContainer width="100%" height={120}>
-                <AreaChart data={satisfactionData}>
-                  <defs>
-                    <linearGradient id="lastGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#6366f1" stopOpacity={0.2} />
-                      <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
-                    </linearGradient>
-                    <linearGradient id="thisGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.2} />
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke="#f1f5f9"
-                    vertical={false}
-                  />
-                  <XAxis
-                    dataKey="month"
-                    tick={{ fontSize: 10, fill: "#94a3b8" }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      fontSize: 10,
-                      borderRadius: 8,
-                      border: "none",
-                      boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-                    }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="last"
-                    stroke="#6366f1"
-                    fill="url(#lastGrad)"
-                    strokeWidth={2}
-                    dot={false}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="this"
-                    stroke="#10b981"
-                    fill="url(#thisGrad)"
-                    strokeWidth={2}
-                    dot={false}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-              <div className="flex gap-4 mt-2">
-                <div>
-                  <p className="text-xs text-gray-400">Last Month</p>
-                  <p className="text-sm font-bold text-gray-700">$3,004</p>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-400">This Month</p>
-                  <p className="text-sm font-bold text-gray-700">$4,504</p>
-                </div>
-              </div>
+             
+              <CustomerSatisfaction/>
             </ChartCard>
 
             {/* Target vs Reality */}
@@ -643,56 +442,7 @@ export default function SalesDashboard() {
 
             {/* Volume vs Service Level */}
             <ChartCard title="Volume vs Service Level" className="flex-1">
-              <ResponsiveContainer width="100%" height={130}>
-                <BarChart data={volumeData} barSize={12} barGap={2}>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke="#f1f5f9"
-                    vertical={false}
-                  />
-                  <XAxis
-                    dataKey="level"
-                    tick={{ fontSize: 10, fill: "#94a3b8" }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    tick={{ fontSize: 10, fill: "#94a3b8" }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      fontSize: 10,
-                      borderRadius: 8,
-                      border: "none",
-                      boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-                    }}
-                  />
-                  <Bar
-                    dataKey="vol"
-                    fill="#6366f1"
-                    radius={[4, 4, 0, 0]}
-                    name="Volume"
-                  />
-                  <Bar
-                    dataKey="svc"
-                    fill="#a5b4fc"
-                    radius={[4, 4, 0, 0]}
-                    name="Service"
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-              <div className="flex gap-4 mt-2">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-indigo-500" />
-                  <span className="text-xs text-gray-400">Volume</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-indigo-300" />
-                  <span className="text-xs text-gray-400">Service Level</span>
-                </div>
-              </div>
+                  <VolumeServiceCard/>
             </ChartCard>
           </div>
         </main>
